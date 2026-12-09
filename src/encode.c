@@ -30,6 +30,7 @@ Node *pop_min(int *n, Node *nodep[]);
 // ハフマン木を構成する関数
 Node *build_tree(void);
 
+static void print_code(int huffman, int depth);
 
 int count_symbols(const char *filename){
 
@@ -116,6 +117,12 @@ Node *build_tree(void) {
     return nodep[0];
 }
 
+static void print_code(int huffman, int depth) {
+    for (int i = depth - 1; i >= 0; i--) {
+        putchar(((huffman >> i) & 1) ? '1' : '0');
+    }
+}
+
 // Perform depth-first traversal of the tree
 // 深さ優先で木を走査する
 // 現状は何もしていない（再帰してたどっているだけ）
@@ -130,8 +137,16 @@ void traverse_tree(const int depth, const Node *np, const int huffman, int *l) {
       printf("\\-- 0");
     }
     if(np->symbol!=-1){
-      printf(": symbol %c (%d回) : %b",np->symbol,np->count, huffman);
-      *l+=depth*np->count;
+      printf(": symbol %c (%d回) : ",np->symbol,np->count);
+      if (depth == 0) {
+        // シンボルが1種類しかない場合
+        printf("0");
+        *l+=np->count;
+      }
+      else {
+        print_code(huffman,depth);
+        *l+=depth*np->count;
+      }
     }
     printf("\n");
     if (np == NULL || np->left == NULL) return;

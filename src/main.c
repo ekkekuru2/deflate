@@ -9,6 +9,9 @@ int main(int argc, char **argv) {
 
     int input_length=0;
     Node *root = encode(argv[1],&input_length);
+    if (root == NULL) {
+        return 1;
+    }
     int compressed_length=0;
     traverse_tree(0,root,0,&compressed_length);
     printf("符号化後の合計ビット数: %d bits (元のファイル: %d bits)\n",compressed_length,input_length);
