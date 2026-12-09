@@ -13,7 +13,7 @@ Node node_pool[2*NSYMBOLS];
 int node_count = 0;
 
 // ファイルを読み込み、symbol_count の値を更新する関数
-void count_symbols(const char *filename);
+int count_symbols(const char *filename);
 
 // symbol_count をリセットする関数
 void reset_count(void);
@@ -31,7 +31,7 @@ Node *pop_min(int *n, Node *nodep[]);
 Node *build_tree(void);
 
 
-void count_symbols(const char *filename){
+int count_symbols(const char *filename){
 
   FILE *fp = fopen(filename, "rb");
   if (fp == NULL) {
@@ -39,14 +39,15 @@ void count_symbols(const char *filename){
       exit(1);
   }
 
+  int byte=0;
   // 1Byteずつ読み込み、カウントする
   for (int c=fgetc(fp); c!=EOF; c=fgetc(fp)) {
     symbol_count[c]+=1;
-  
+    byte+=8;
   }
 
   fclose(fp);
-  return;
+  return byte;
 }
 void reset_count(void) {
     for (int i = 0 ; i < NSYMBOLS ; i++) symbol_count[i] = 0;
@@ -118,20 +119,33 @@ Node *build_tree(void) {
 // Perform depth-first traversal of the tree
 // 深さ優先で木を走査する
 // 現状は何もしていない（再帰してたどっているだけ）
-void traverse_tree(const int depth, const Node *np) {
-    printf("symbol: %d, couont: %d\n",np->symbol,np->count);
+void traverse_tree(const int depth, const Node *np, const int huffman, int *l) {
+    for(int i=0;i<depth;i++){
+      printf("   ");
+    }
+    if((huffman&1)==1){
+      printf("+-- 1");
+    }
+    else{
+      printf("\\-- 0");
+    }
+    if(np->symbol!=-1){
+      printf(": symbol %c (%d回) : %b",np->symbol,np->count, huffman);
+      *l+=depth*np->count;
+    }
+    printf("\n");
     if (np == NULL || np->left == NULL) return;
 
-    traverse_tree(depth + 1, np->left);
-    traverse_tree(depth + 1, np->right);
+    traverse_tree(depth + 1, np->left,(huffman<<1)+1,l);
+    traverse_tree(depth + 1, np->right,(huffman<<1),l);
 }
 
 
 // この関数は main.c から呼び出される (encode.h で宣言している)
-Node *encode(const char *filename) {
+Node *encode(const char *filename,int *l) {
     node_count = 0;  // node_pool を最初から使い直す
     reset_count();
-    count_symbols(filename);
+    *l = count_symbols(filename);
     Node *root = build_tree();
 
     if (root == NULL){

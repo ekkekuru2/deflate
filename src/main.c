@@ -7,8 +7,12 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    Node *root = encode(argv[1]);
-    traverse_tree(0,root);
+    int input_length=0;
+    Node *root = encode(argv[1],&input_length);
+    int compressed_length=0;
+    traverse_tree(0,root,0,&compressed_length);
+    printf("符号化後の合計ビット数: %d bits (元のファイル: %d bits)\n",compressed_length,input_length);
+    printf("圧縮率: %f %%", 100*(double)compressed_length/input_length);
 
     return 0;
 }
